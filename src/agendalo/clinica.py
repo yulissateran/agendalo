@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from agendalo.cita import ATENDIDA, CANCELADA, RESERVADA, Cita
+from agendalo.cita import ATENDIDA, CANCELADA, MINUTOS_POR_CITA, RESERVADA, Cita
 from agendalo.excepciones import RegistroDuplicadoError
 
 ERROR_CMP_REPETIDO = ">> Error: el CMP ya está registrado. Ingrese otro CMP."
@@ -16,6 +16,7 @@ ERROR_PACIENTE_OCUPADO = ">> Error: el paciente ya tiene una cita a esa hora."
 ERROR_REPROGRAMAR_NO_RESERVADA = '>> Error: solo se reprograman citas en estado "Reservada".'
 ERROR_CANCELAR_NO_RESERVADA = '>> Error: solo se cancelan citas en estado "Reservada".'
 ERROR_SIN_CITAS = ">> El paciente no tiene citas registradas."
+ERROR_RANGO_INVERTIDO = ">> Error: la fecha de inicio debe ser menor o igual que la fecha de fin."
 
 
 class Clinica:
@@ -124,7 +125,7 @@ class Clinica:
         for cita in self.citas:
             if cita is cita_a_ignorar:
                 continue
-            if cita.estado != CANCELADA and cita.medico is medico and cita.fecha_hora == fecha_hora:
+            if cita.ocupa_horario() and cita.medico is medico and cita.fecha_hora == fecha_hora:
                 return True
 
         return False
@@ -134,7 +135,7 @@ class Clinica:
         for cita in self.citas:
             if cita is cita_a_ignorar:
                 continue
-            if cita.estado != CANCELADA and cita.paciente is paciente and cita.fecha_hora == fecha_hora:
+            if cita.ocupa_horario() and cita.paciente is paciente and cita.fecha_hora == fecha_hora:
                 return True
 
         return False
@@ -200,3 +201,51 @@ class Clinica:
             raise ValueError(ERROR_CANCELAR_NO_RESERVADA)
 
         cita.cancelar()
+
+    def horas_reservadas(self, medico, fecha_inicio, fecha_fin):
+        """Cálculo: horas reservadas = citas del médico que ocupan horario (Reservadas o Atendidas) en el periodo × 0.5 h."""
+        cantidad = 0
+        for cita in self.citas:
+            fecha = cita.fecha_hora.date()
+            if cita.medico is medico and cita.ocupa_horario() and fecha_inicio <= fecha <= fecha_fin:
+                cantidad = cantidad + 1
+
+        return cantidad * MINUTOS_POR_CITA / 60
+
+    def ocupacion_de_agenda(self, fecha_inicio, fecha_fin):
+        """Cálculo HU07: por médico y para toda la clínica, ocupación = horas reservadas ÷ horas disponibles × 100.
+
+        Devuelve un diccionario con una fila por médico y los totales. La ocupación es None si no hay horas disponibles.
+        """
+        if fecha_inicio > fecha_fin:
+            raise ValueError(ERROR_RANGO_INVERTIDO)
+
+        filas = []
+        total_disponibles = 0
+        total_reservadas = 0
+        for medico in self.medicos:
+            disponibles = medico.horas_disponibles(fecha_inicio, fecha_fin)
+            reservadas = self.horas_reservadas(medico, fecha_inicio, fecha_fin)
+            filas.append({
+                "medico": medico,
+                "disponibles": disponibles,
+                "reservadas": reservadas,
+                "ocupacion": calcular_porcentaje(reservadas, disponibles),
+            })
+            total_disponibles = total_disponibles + disponibles
+            total_reservadas = total_reservadas + reservadas
+
+        return {
+            "filas": filas,
+            "disponibles": total_disponibles,
+            "reservadas": total_reservadas,
+            "ocupacion": calcular_porcentaje(total_reservadas, total_disponibles),
+        }
+
+
+def calcular_porcentaje(parte, total):
+    """Devuelve parte ÷ total × 100, o None si el total es 0."""
+    if total == 0:
+        return None
+
+    return parte / total * 100

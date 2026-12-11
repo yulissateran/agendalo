@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta
 
+from agendalo.cita import MINUTOS_POR_CITA
 from agendalo.excepciones import DatoInvalidoError
 from agendalo.persona import Persona
 from agendalo.reportable import Reportable
@@ -72,12 +73,34 @@ class Medico(Persona, Reportable):
         if self.__hora_fin <= self.__hora_inicio:
             raise DatoInvalidoError(">> Error: la hora de inicio debe ser menor que la hora de fin.")
 
-    def horas_semanales(self):
-        """Cálculo: horas de atención por semana = días de atención × horas de cada día."""
+    def horas_por_dia(self):
+        """Cálculo: horas de atención de cada día = hora de fin − hora de inicio."""
         minutos_inicio = self.__hora_inicio.hour * 60 + self.__hora_inicio.minute
         minutos_fin = self.__hora_fin.hour * 60 + self.__hora_fin.minute
-        horas_por_dia = (minutos_fin - minutos_inicio) / 60
-        return len(self.__dias) * horas_por_dia
+        return (minutos_fin - minutos_inicio) / 60
+
+    def horas_semanales(self):
+        """Cálculo: horas de atención por semana = días de atención × horas de cada día."""
+        return len(self.__dias) * self.horas_por_dia()
+
+    def atiende_el(self, fecha):
+        """Dice si el médico atiende en esa fecha, según la letra de su día de la semana."""
+        return LETRAS_DE_LA_SEMANA[fecha.weekday()] in self.__dias
+
+    def dias_de_atencion_en_rango(self, fecha_inicio, fecha_fin):
+        """Cuenta los días entre las dos fechas, ambas incluidas, en que el médico atiende."""
+        cantidad = 0
+        fecha = fecha_inicio
+        while fecha <= fecha_fin:
+            if self.atiende_el(fecha):
+                cantidad = cantidad + 1
+            fecha = fecha + timedelta(days=1)
+
+        return cantidad
+
+    def horas_disponibles(self, fecha_inicio, fecha_fin):
+        """Cálculo: horas disponibles del periodo = horas de cada día × días de atención en el periodo."""
+        return self.horas_por_dia() * self.dias_de_atencion_en_rango(fecha_inicio, fecha_fin)
 
     def generar_reporte(self):
         """Devuelve, por ejemplo: Médico Luis Fernández Soto | Cardiología | 25.0 h por semana."""
@@ -88,9 +111,8 @@ class Medico(Persona, Reportable):
         return f"{self.__hora_inicio.strftime('%H:%M')} a {self.__hora_fin.strftime('%H:%M')}"
 
     def horarios_del_dia(self, fecha):
-        """Devuelve las horas de sus bloques de 30 minutos en esa fecha, o una lista vacía si no atiende ese día."""
-        letra_del_dia = LETRAS_DE_LA_SEMANA[fecha.weekday()]
-        if letra_del_dia not in self.__dias:
+        """Devuelve las horas de sus bloques de una cita (30 minutos) en esa fecha, o una lista vacía si no atiende ese día."""
+        if not self.atiende_el(fecha):
             return []
 
         horarios = []
@@ -98,6 +120,6 @@ class Medico(Persona, Reportable):
         fin = datetime.combine(fecha, self.__hora_fin)
         while bloque < fin:
             horarios.append(bloque.time())
-            bloque = bloque + timedelta(minutes=30)
+            bloque = bloque + timedelta(minutes=MINUTOS_POR_CITA)
 
         return horarios

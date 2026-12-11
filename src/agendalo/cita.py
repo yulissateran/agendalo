@@ -5,6 +5,8 @@ RESERVADA = "Reservada"
 CANCELADA = "Cancelada"
 ATENDIDA = "Atendida"
 
+MINUTOS_POR_CITA = 30
+
 ERROR_TRANSICION_NO_PERMITIDA = '>> Error: la cita ya no está en estado "Reservada"; no se puede cambiar.'
 
 
@@ -46,6 +48,10 @@ class Cita(Reportable):
     def estado(self):
         """Devuelve el estado de la cita. Es de solo lectura: cambia solo con cancelar(), reprogramar() o atender()."""
         return self.__estado
+
+    def ocupa_horario(self):
+        """Dice si la cita bloquea el horario del médico y del paciente: solo las Reservadas y las Atendidas lo hacen."""
+        return self.__estado == RESERVADA or self.__estado == ATENDIDA
 
     def revisar_que_este_reservada(self):
         """Lanza DatoInvalidoError si la cita no está Reservada, porque solo desde ese estado se puede cambiar."""
