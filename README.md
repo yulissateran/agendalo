@@ -1,5 +1,55 @@
 # Agéndalo
-Elaboración de la Introducción
+
+Sistema de gestión de citas para la Clínica Divino Niño Jesús (San Juan de Miraflores, Lima).
+
+## Orden de exposición
+
+1. Víctor: caso y problema principal (breve).
+2. Yulissa: demo y código de HU02 Registrar médico, HU01 Registrar paciente y HU06 Historial del paciente.
+3. Jeremías: demo y código de HU03 Reservar cita, HU04 Reprogramar cita y HU05 Cancelar cita; diagrama de clases UML.
+4. Víctor: demo y código de HU07 Ocupación de agenda; mejoras para la siguiente versión.
+
+## Problemática
+
+La clínica agenda sus citas a mano, en cuadernos físicos y por WhatsApp.
+El problema central es el cruce de horarios: dos recepcionistas pueden agendar el mismo turno sin saberlo.
+De ahí vienen las demoras en Admisión, los turnos vacíos por cancelaciones que pasan desapercibidas y los historiales en papel que se pierden o deterioran.
+
+## Nuestra solución
+
+Agéndalo centraliza pacientes, médicos y citas en un solo programa de consola en Python.
+Antes de reservar, verifica que el médico atienda ese día y horario y que ni el médico ni el paciente tengan otra cita a la misma hora, así no hay cruces.
+
+Diagrama de clases: [docs/diagrama-de-clases.png](docs/diagrama-de-clases.png)
+
+1. HU01 Registrar paciente.
+2. HU02 Registrar médico.
+3. HU03 Reservar cita.
+4. HU04 Reprogramar cita.
+5. HU05 Cancelar cita.
+6. HU06 Consultar historial del paciente.
+7. HU07 Calcular ocupación de agenda por médico.
+
+## Diagrama de clases UML
+
+![Diagrama de clases UML de Agéndalo](docs/diagrama-de-clases.png)
+
+## Conclusiones
+
+- Se reemplazó el registro manual por un sistema que centraliza pacientes, médicos y citas.
+- Las validaciones de la reserva evitan cruces de horario, y los estados Reservada, Atendida y Cancelada permiten seguir cada cita.
+- La ocupación de agenda apoya las decisiones: con los datos de ejemplo, la clínica llega a 67.6 % (Carmen 83.3 %, Luis 60 %).
+- Es un prototipo de consola: aún no tiene contraseñas, ni guarda los datos al cerrar, ni envía recordatorios.
+
+## Recomendaciones
+
+Mejoras para la siguiente versión:
+
+- Registrar consulta (HU08): diagnóstico, receta y observaciones de cada atención.
+- Inicio de sesión por rol, con usuario y contraseña, para proteger los datos de los pacientes (Ley N.° 29733).
+- Guardar los datos (persistencia) en una base de datos, con respaldo, para no perderlos al cerrar.
+
+Además: recordatorios de citas por WhatsApp o SMS, e implementar el sistema de forma progresiva en Admisión y Caja, capacitando al personal.
 
 ## Cómo ejecutar
 
