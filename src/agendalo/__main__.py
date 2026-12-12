@@ -13,6 +13,8 @@ from agendalo.hu05 import datos_ejemplo as datos_hu05
 from agendalo.hu05.pantalla import pantalla_cancelar_cita
 from agendalo.hu06 import datos_ejemplo as datos_hu06
 from agendalo.hu06.pantalla import pantalla_historial_paciente
+from agendalo.hu07 import datos_ejemplo as datos_hu07
+from agendalo.hu07.pantalla import pantalla_ocupacion_agenda
 from agendalo.pruebas_de_citas import mostrar_pruebas as mostrar_pruebas_de_citas
 from agendalo.reportable import Reportable
 
@@ -37,6 +39,7 @@ TEXTO_MENU_MEDICO = """===== MENÚ MÉDICO =====
 
 TEXTO_MENU_ADMINISTRADOR = """===== MENÚ ADMINISTRADOR =====
 2. Registrar médico
+7. Ocupación de agenda
 0. Volver al inicio"""
 
 MENU_ADMISION = {
@@ -52,6 +55,7 @@ MENU_MEDICO = {
 
 MENU_ADMINISTRADOR = {
     "2": pantalla_registrar_medico,
+    "7": pantalla_ocupacion_agenda,
 }
 
 
@@ -78,6 +82,7 @@ def cargar_datos_ejemplo(clinica):
     datos_hu04.cargar_datos_ejemplo(clinica)
     datos_hu05.cargar_datos_ejemplo(clinica)
     datos_hu06.cargar_datos_ejemplo(clinica)
+    datos_hu07.cargar_datos_ejemplo(clinica)
 
 
 def mostrar_pruebas(clinica):
@@ -89,6 +94,7 @@ def mostrar_pruebas(clinica):
     datos_hu04.mostrar_pruebas(clinica)
     datos_hu05.mostrar_pruebas(clinica)
     datos_hu06.mostrar_pruebas(clinica)
+    datos_hu07.mostrar_pruebas(clinica)
     mostrar_pruebas_de_citas(clinica)
     mostrar_personas(clinica)
     mostrar_reportes(clinica.medicos + clinica.citas)
@@ -231,13 +237,13 @@ Pacientes de ejemplo registrados:
 - Pedro Quispe Lara (DNI 43333333)
 - Luz Paredes Ríos (DNI 48888888)
 Citas de ejemplo:
-- C0001: 08/12/2026 09:00 — Dr. Luis Fernández Soto — Ana María Quispe Rojas (Reservada)
-- C0002: 08/12/2026 10:00 — Dr. Luis Fernández Soto — Jorge Salas Medina (Reservada)
-- C0003: 08/12/2026 14:00 — Dr. Ana Ríos Paredes — Jorge Salas Medina (Cancelada)
-- C0004: 08/12/2026 15:00 — Dr. Ana Ríos Paredes — Ana María Quispe Rojas (Reservada)
+- C0001: 15/12/2026 09:00 — Dr. Luis Fernández Soto — Ana María Quispe Rojas (Reservada)
+- C0002: 15/12/2026 10:00 — Dr. Luis Fernández Soto — Jorge Salas Medina (Reservada)
+- C0003: 15/12/2026 14:00 — Dr. Ana Ríos Paredes — Jorge Salas Medina (Cancelada)
+- C0004: 15/12/2026 15:00 — Dr. Ana Ríos Paredes — Ana María Quispe Rojas (Reservada)
 ----- Reserva válida -----
 >> Cita reservada. Código: C0005
-   08/12/2026 16:00 — Dr. Carmen Ruiz Paz
+   15/12/2026 16:00 — Dr. Carmen Ruiz Paz
 ----- Casos rechazados -----
 DNI con 4 dígitos:
 >> Error: el DNI debe tener 8 dígitos numéricos. Intente de nuevo.
@@ -257,7 +263,7 @@ Ana María con la Dra. Carmen a las 15:00, pero ya tiene C0004 a esa hora:
 >> Error: el paciente ya tiene una cita a esa hora.
 ===== HU04 REPROGRAMAR CITA: DATOS DE EJEMPLO =====
 ----- Reprogramación válida -----
-C0002 de 08/12/2026 10:00 a 08/12/2026 11:00:
+C0002 de 15/12/2026 10:00 a 15/12/2026 11:00:
 >> Cita C0002 reprogramada.
 ----- Casos rechazados -----
 Código C9999:
@@ -267,38 +273,38 @@ C0003, que está Cancelada:
 C0001 a las 11:00, ya ocupado por C0002:
 >> Error: horario ocupado. Elija uno de los horarios libres.
 Citas después de reprogramar:
-- C0001: 08/12/2026 09:00 — Dr. Luis Fernández Soto — Ana María Quispe Rojas (Reservada)
-- C0002: 08/12/2026 11:00 — Dr. Luis Fernández Soto — Jorge Salas Medina (Reservada)
-- C0003: 08/12/2026 14:00 — Dr. Ana Ríos Paredes — Jorge Salas Medina (Cancelada)
-- C0004: 08/12/2026 15:00 — Dr. Ana Ríos Paredes — Ana María Quispe Rojas (Reservada)
-- C0005: 08/12/2026 16:00 — Dr. Carmen Ruiz Paz — Jorge Salas Medina (Reservada)
+- C0001: 15/12/2026 09:00 — Dr. Luis Fernández Soto — Ana María Quispe Rojas (Reservada)
+- C0002: 15/12/2026 11:00 — Dr. Luis Fernández Soto — Jorge Salas Medina (Reservada)
+- C0003: 15/12/2026 14:00 — Dr. Ana Ríos Paredes — Jorge Salas Medina (Cancelada)
+- C0004: 15/12/2026 15:00 — Dr. Ana Ríos Paredes — Ana María Quispe Rojas (Reservada)
+- C0005: 15/12/2026 16:00 — Dr. Carmen Ruiz Paz — Jorge Salas Medina (Reservada)
 ===== HU05 CANCELAR CITA: DATOS DE EJEMPLO =====
 ----- Cancelación válida -----
 >> Cita C0001 cancelada. El horario quedó libre.
 El horario de C0001 se puede reservar otra vez:
 >> Cita reservada. Código: C0006
-   08/12/2026 09:00 — Dr. Luis Fernández Soto
+   15/12/2026 09:00 — Dr. Luis Fernández Soto
 ----- Casos rechazados -----
 Código C9999:
 >> Error: cita no encontrada.
 C0001 otra vez, que ya está Cancelada:
 >> Error: solo se cancelan citas en estado "Reservada".
 Citas después de cancelar:
-- C0001: 08/12/2026 09:00 — Dr. Luis Fernández Soto — Ana María Quispe Rojas (Cancelada)
-- C0002: 08/12/2026 11:00 — Dr. Luis Fernández Soto — Jorge Salas Medina (Reservada)
-- C0003: 08/12/2026 14:00 — Dr. Ana Ríos Paredes — Jorge Salas Medina (Cancelada)
-- C0004: 08/12/2026 15:00 — Dr. Ana Ríos Paredes — Ana María Quispe Rojas (Reservada)
-- C0005: 08/12/2026 16:00 — Dr. Carmen Ruiz Paz — Jorge Salas Medina (Reservada)
-- C0006: 08/12/2026 09:00 — Dr. Luis Fernández Soto — Jorge Salas Medina (Reservada)
+- C0001: 15/12/2026 09:00 — Dr. Luis Fernández Soto — Ana María Quispe Rojas (Cancelada)
+- C0002: 15/12/2026 11:00 — Dr. Luis Fernández Soto — Jorge Salas Medina (Reservada)
+- C0003: 15/12/2026 14:00 — Dr. Ana Ríos Paredes — Jorge Salas Medina (Cancelada)
+- C0004: 15/12/2026 15:00 — Dr. Ana Ríos Paredes — Ana María Quispe Rojas (Reservada)
+- C0005: 15/12/2026 16:00 — Dr. Carmen Ruiz Paz — Jorge Salas Medina (Reservada)
+- C0006: 15/12/2026 09:00 — Dr. Luis Fernández Soto — Jorge Salas Medina (Reservada)
 ===== HU06 CONSULTAR HISTORIAL DEL PACIENTE: DATOS DE EJEMPLO =====
 ----- Historial válido -----
 Se reserva C0007 a las 08:00, después de las otras citas; el historial la muestra primero.
 DNI 45678912:
 >> Paciente: Ana María Quispe Rojas — 36 años
 Fecha       Hora   Médico                   Especialidad      Estado
-08/12/2026  08:00  Luis Fernández Soto      Cardiología       Reservada
-08/12/2026  09:00  Luis Fernández Soto      Cardiología       Cancelada
-08/12/2026  15:00  Ana Ríos Paredes         Pediatría         Reservada
+15/12/2026  08:00  Luis Fernández Soto      Cardiología       Reservada
+15/12/2026  09:00  Luis Fernández Soto      Cardiología       Cancelada
+15/12/2026  15:00  Ana Ríos Paredes         Pediatría         Reservada
 Total de citas: 3
 Resumen: 3 citas | Reservadas: 2 | Atendidas: 0 | Canceladas: 1
 Tasa de cancelación: 33.3 %
@@ -330,6 +336,54 @@ OK: "QUISPE" encuentra a dos pacientes
 Nombre "Gómez" (ningún resultado):
 >> Error: ningún paciente coincide con ese nombre.
 OK: "Gómez" no encuentra a nadie
+===== HU07 OCUPACIÓN DE AGENDA: DATOS DE EJEMPLO =====
+----- Ejemplo del TB1, en la semana del próximo lunes -----
+
+===== CLINICA DIVINO NINO JESUS =====
+       OCUPACION DE AGENDA POR MEDICO
+Periodo: 14/12/2026 al 20/12/2026
+
+Medico                           Disponibles   Reservadas    Ocupacion
+----------------------------------------------------------------------
+Luis Fernández Soto                  25.0 h      15.0 h       60.0 %
+Carmen Ruiz Paz                      12.0 h      10.0 h       83.3 %
+----------------------------------------------------------------------
+TOTAL CLINICA                        37.0 h      25.0 h       67.6 %
+OK: Luis tiene 25 h disponibles y 15 h reservadas
+OK: la ocupación de Luis es 60.0 %
+OK: Carmen tiene 12 h disponibles y 10 h reservadas
+OK: la ocupación de Carmen es 83.3 %
+OK: la clínica tiene 37 h disponibles y 25 h reservadas
+OK: la ocupación de la clínica es 67.6 %
+OK: hay una cita cancelada y no suma a las 15 h de Luis
+----- Casos rechazados -----
+Fecha 2026-11-23:
+>> Error: la fecha debe tener el formato DD/MM/AAAA.
+OK: la fecha mal escrita se rechaza
+Fecha de inicio después de la fecha de fin:
+>> Error: la fecha de inicio debe ser menor o igual que la fecha de fin.
+OK: el rango invertido se rechaza
+Un domingo, día en que ningún médico atiende:
+
+===== CLINICA DIVINO NINO JESUS =====
+       OCUPACION DE AGENDA POR MEDICO
+Periodo: 20/12/2026 al 20/12/2026
+
+Medico                           Disponibles   Reservadas    Ocupacion
+----------------------------------------------------------------------
+Luis Fernández Soto                   0.0 h       0.0 h   Sin agenda
+Ana Ríos Paredes                      0.0 h       0.0 h   Sin agenda
+Carmen Ruiz Paz                       0.0 h       0.0 h   Sin agenda
+----------------------------------------------------------------------
+TOTAL CLINICA                         0.0 h       0.0 h   Sin agenda
+
+Aviso: Luis Fernández Soto no tiene horas disponibles en el periodo seleccionado.
+
+Aviso: Ana Ríos Paredes no tiene horas disponibles en el periodo seleccionado.
+
+Aviso: Carmen Ruiz Paz no tiene horas disponibles en el periodo seleccionado.
+OK: sin agenda, la clínica no tiene horas disponibles
+OK: sin agenda, no se calcula la ocupación
 ===== ESTADOS DE LAS CITAS: PRUEBAS DE DOMINIO =====
 ----- Una cita Atendida sigue bloqueando su horario -----
 C0008 de Luz con la Dra. Carmen a las 17:00, marcada como Atendida.
@@ -380,14 +434,14 @@ FALLA: la cita está Reservada. Se esperaba: Reservada. Se obtuvo: Atendida.
 - Médico Luis Fernández Soto | Cardiología | 25.0 h por semana
 - Médico Ana Ríos Paredes | Pediatría | 13.5 h por semana
 - Médico Carmen Ruiz Paz | Medicina general | 25.0 h por semana
-- Cita C0001 | 08/12/2026 09:00 | Ana María Quispe Rojas | Dr. Luis Fernández Soto | Cancelada
-- Cita C0002 | 08/12/2026 11:00 | Jorge Salas Medina | Dr. Luis Fernández Soto | Reservada
-- Cita C0003 | 08/12/2026 14:00 | Jorge Salas Medina | Dr. Ana Ríos Paredes | Cancelada
-- Cita C0004 | 08/12/2026 15:00 | Ana María Quispe Rojas | Dr. Ana Ríos Paredes | Reservada
-- Cita C0005 | 08/12/2026 16:00 | Jorge Salas Medina | Dr. Carmen Ruiz Paz | Reservada
-- Cita C0006 | 08/12/2026 09:00 | Jorge Salas Medina | Dr. Luis Fernández Soto | Reservada
-- Cita C0007 | 08/12/2026 08:00 | Ana María Quispe Rojas | Dr. Luis Fernández Soto | Reservada
-- Cita C0008 | 08/12/2026 17:00 | Luz Paredes Ríos | Dr. Carmen Ruiz Paz | Atendida
+- Cita C0001 | 15/12/2026 09:00 | Ana María Quispe Rojas | Dr. Luis Fernández Soto | Cancelada
+- Cita C0002 | 15/12/2026 11:00 | Jorge Salas Medina | Dr. Luis Fernández Soto | Reservada
+- Cita C0003 | 15/12/2026 14:00 | Jorge Salas Medina | Dr. Ana Ríos Paredes | Cancelada
+- Cita C0004 | 15/12/2026 15:00 | Ana María Quispe Rojas | Dr. Ana Ríos Paredes | Reservada
+- Cita C0005 | 15/12/2026 16:00 | Jorge Salas Medina | Dr. Carmen Ruiz Paz | Reservada
+- Cita C0006 | 15/12/2026 09:00 | Jorge Salas Medina | Dr. Luis Fernández Soto | Reservada
+- Cita C0007 | 15/12/2026 08:00 | Ana María Quispe Rojas | Dr. Luis Fernández Soto | Reservada
+- Cita C0008 | 15/12/2026 17:00 | Luz Paredes Ríos | Dr. Carmen Ruiz Paz | Atendida
 Crear un objeto Reportable directamente:
 >> Error: Reportable es una interfaz; no se pueden crear objetos de ella.
 '''
