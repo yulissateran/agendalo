@@ -17,6 +17,9 @@ ERROR_REPROGRAMAR_NO_RESERVADA = '>> Error: solo se reprograman citas en estado 
 ERROR_CANCELAR_NO_RESERVADA = '>> Error: solo se cancelan citas en estado "Reservada".'
 ERROR_SIN_CITAS = ">> El paciente no tiene citas registradas."
 ERROR_RANGO_INVERTIDO = ">> Error: la fecha de inicio debe ser menor o igual que la fecha de fin."
+ERROR_SOLO_MEDICO = ">> Error: solo el rol Médico puede consultar el historial del paciente."
+
+ROL_MEDICO = "Médico"
 
 
 class Clinica:
@@ -111,6 +114,17 @@ class Clinica:
             "canceladas": canceladas,
             "tasa_cancelacion": tasa_cancelacion,
         }
+
+    def consultar_historial(self, dni, rol):
+        """Devuelve el paciente, su historial y su resumen, solo si el rol es Médico. Lanza PermissionError si no lo es."""
+        if rol != ROL_MEDICO:
+            raise PermissionError(ERROR_SOLO_MEDICO)
+
+        paciente = self.buscar_paciente(dni)
+        if paciente is None:
+            raise ValueError(ERROR_PACIENTE_NO_ENCONTRADO)
+
+        return paciente, self.historial_del_paciente(paciente), self.resumen_del_historial(paciente)
 
     def buscar_cita(self, codigo):
         """Devuelve la cita con ese código, o None si no existe."""
