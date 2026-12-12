@@ -124,3 +124,6 @@ Los datos viven en memoria, en las listas de `Clinica`: al cerrar el programa se
 ## Pruebas
 
 `--pruebas` ejecuta cada historia con los datos de ejemplo. Cada caso termina con `verificar()`, que imprime `OK: ...` o lanza `AssertionError` y detiene la prueba si el resultado no es el esperado. La salida real está copiada al final de `src/agendalo/__main__.py`, en la ZONA DE PRUEBAS.
+
+Pruebas automáticas: `python3 -m unittest` desde la raíz del repo (9 pruebas en `tests/test_agendalo.py`).
+Son las pruebas de Víctor (`prueba_completa.py` de la entrega) adaptadas al paquete `agendalo`.
